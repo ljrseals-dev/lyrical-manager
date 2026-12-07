@@ -1,0 +1,3 @@
+from .defaults import DEFAULT_CONFIG, PALETTE, PANEL_TITLES
+
+__all__ = ["DEFAULT_CONFIG", "PALETTE", "PANEL_TITLES"]
