@@ -43,7 +43,7 @@ lyrical-manager-cpp/
 │   ├── pipeline/           # S1–S7 stages
 │   └── viz/dashboard.hpp   # SVG renderer
 ├── src/                    # implementations
-├── docs/                   # MASTER_PROMPT + Appendices A/C/D
+├── docs/                   # METHODS.md (paper) + MASTER_PROMPT + Appendices
 ├── tests/
 ├── CMakeLists.txt
 └── README.md
@@ -63,12 +63,23 @@ lyrical-manager-cpp/
 
 Real Demucs / Whisper backends are intentionally stubbed. Swap the implementations in `pipeline/stages.cpp` without changing the report contract.
 
+## Methods paper
+
+The mathematical definitions that the pipeline implements live in:
+
+- [`docs/METHODS.md`](docs/METHODS.md) — full methods paper (counts, diversity, Zipf–Mandelbrot MLE, delivery, repetition, keyness, LDS, coverage rules)
+- [`docs/APPENDIX_C.md`](docs/APPENDIX_C.md) — compact formula sheet
+- [`docs/APPENDIX_A.md`](docs/APPENDIX_A.md) — non-lexical whitelist
+- [`docs/APPENDIX_D.md`](docs/APPENDIX_D.md) — dashboard specification (Okabe-Ito, 3×3 layout)
+- [`docs/MASTER_PROMPT.md`](docs/MASTER_PROMPT.md) — system prompt for the agent
+
 ## Build options
 
 | CMake option | Default | Meaning |
 |--------------|---------|---------|
 | `LYRICAL_MANAGER_BUILD_TESTS` | ON | Build & register unit tests |
-| `LYRICAL_MANAGER_FETCH_JSON` | ON | Fetch nlohmann/json via FetchContent |
+
+`nlohmann/json` is vendored under `third_party/json.hpp` (no network fetch required).
 
 ## License
 
