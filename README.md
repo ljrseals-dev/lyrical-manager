@@ -1,92 +1,75 @@
-# Lyrical Manager
+# Lyrical Manager (C++23)
 
-**Measurement and reporting agent for vocal lexical analysis of audio tracks.**
+A measurement and reporting instrument for a single audio track.  
+It isolates the vocal, transcribes it, classifies every token as **sung / rapped / non-lexical**, computes the fixed suite of lexical & delivery statistics from the methods paper, and renders a nine-panel color-coded dashboard plus a structured JSON report.
 
-A single-track measurement instrument that:
+> You are a measuring instrument, not a critic and not a hit predictor.
 
-1. Isolates the vocal stem
-2. Transcribes with word-level timestamps + confidence
-3. Classifies each token as **SUNG / RAPPED / VOCALIZED / AMBIGUOUS**
-4. Computes a fixed suite of lexical + delivery statistics (with 95% intervals)
-5. Renders a colorblind-safe nine-panel dashboard
-6. Emits a structured JSON report + plain-language summary
+This is a full C++23 port of the original Python skeleton, preserving the same honesty contracts, Appendix mathematics, Okabe-Ito palette, and JSON schema.
 
-This is a **measuring instrument**, not a critic and not a hit predictor.
+## Honesty guarantees (enforced)
 
-## Design Principles (non-negotiable)
+- **Sung, rapped, and vocalized are counted separately.** Never merged without the split.
+- **Every count carries a 95 % interval.** No bare integers on the dashboard or in the JSON.
+- **ASR coverage and status** (`OK` | `PROVISIONAL` | `UNRELIABLE`) appear in the header strip.
+- **The Lexical Delivery Score (LDS)** is always labeled  
+  `"heuristic composite; not a chart prediction"`.
+- **No fabricated numbers.** If a metric cannot be computed honestly → `null` + reason.
 
-- **Sung, rapped, and non-lexical tokens are different measurands.** They are always counted and displayed separately. Never merge without also showing the split.
-- **Every count carries a 95% interval.** ASR on sung vocals is lossy; bare integers are forbidden.
-- **ASR coverage is reported on the dashboard header.** Below 0.7 → status `PROVISIONAL`.
-- **The Lexical Delivery Score (LDS) is explicitly labeled** *"heuristic composite; not a chart prediction"* on both the image and in the JSON schema.
-- **No fabricated numbers.** If a metric cannot be computed honestly, return `null` + reason.
-
-## Quick Start (skeleton)
+## Quick start
 
 ```bash
-# Create environment
-python -m venv .venv
-source .venv/bin/activate   # or .venv\Scripts\activate on Windows
-pip install -e ".[dev]"
+# Prerequisites: CMake ≥ 3.20, a C++23 compiler (GCC 13+, Clang 16+, MSVC 19.3+)
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
 
-# Run the pipeline on an audio file (stubs return synthetic data)
-python -m lyrical_manager.cli analyze path/to/track.wav --out results/
+# Run the pipeline (stubs return realistic synthetic data)
+./build/lyrical-manager analyze path/to/track.wav --out results/
+
+# Outputs
+#   results/report.json    source of truth
+#   results/dashboard.svg  nine-panel view (Okabe-Ito)
+#   results/summary.txt    one-paragraph plain-language summary
 ```
 
-## Project Layout
+## Project layout
 
 ```
-lyrical-manager/
-├── lyrical_manager/          # main package
-│   ├── pipeline/             # S1–S7 stages (stubs ready for real models)
-│   ├── metrics/              # Appendix C mathematics
-│   ├── viz/                  # nine-panel dashboard (matplotlib)
-│   ├── models/               # Pydantic schemas (Appendix E)
-│   └── config/               # defaults (Appendix B) + palette (Appendix D)
-├── docs/
-│   ├── MASTER_PROMPT.md      # the full system prompt
-│   ├── APPENDIX_A.md         # non-lexical whitelist
-│   ├── APPENDIX_C.md         # formulas
-│   └── APPENDIX_D.md         # dashboard specification
+lyrical-manager-cpp/
+├── include/lyrical_manager/
+│   ├── config.hpp          # Appendix B defaults + Okabe-Ito palette + whitelist
+│   ├── metrics/            # Appendix C mathematics
+│   ├── models/report.hpp   # Appendix E schema
+│   ├── pipeline/           # S1–S7 stages
+│   └── viz/dashboard.hpp   # SVG renderer
+├── src/                    # implementations
+├── docs/                   # MASTER_PROMPT + Appendices A/C/D
 ├── tests/
-├── examples/
-├── pyproject.toml
+├── CMakeLists.txt
 └── README.md
 ```
 
-## Status of this skeleton
+## Pipeline (S1–S7)
 
-| Component | Status |
-|-----------|--------|
-| Pipeline stages S1–S7 | Stub implementations that return realistic synthetic data + correct interval structure |
-| Pydantic report schema | Complete + validators for intervals & required LDS label |
-| Okabe-Ito palette | Fixed semantic mapping |
-| Dashboard renderer | Basic 3×3 matplotlib layout that reads **only** from the JSON report |
-| Real Demucs / Whisper | Placeholder interfaces — swap in real models without changing the contract |
-| Keyness | Requires external reference corpus; refuses self-comparison |
+| Stage | Responsibility |
+|-------|----------------|
+| S1 Ingest | Decode mono 22.05 kHz float32; record duration, LUFS |
+| S2 Separate | Vocal stem (Demucs-class); vocal-energy ratio |
+| S3 Transcribe | Word-level ASR + confidence (Whisper-class) |
+| S4 Classify | SUNG / RAPPED / VOCALIZED / AMBIGUOUS |
+| S5 Measure | Counts, delivery, diversity, repetition, keyness |
+| S6 Score | Lexical Delivery Score (LDS) with mandatory label |
+| S7 Visualize | Nine-panel SVG dashboard driven solely by the JSON |
 
-## Honesty Guarantees Enforced by Schema
+Real Demucs / Whisper backends are intentionally stubbed. Swap the implementations in `pipeline/stages.cpp` without changing the report contract.
 
-- `counts.*.ci95` is required
-- `lds.label` must equal exactly `"heuristic composite; not a chart prediction"`
-- `coverage.status` ∈ {`OK`, `PROVISIONAL`, `UNRELIABLE`}
-- Ambiguous tokens never silently reassigned to SUNG or RAPPED
+## Build options
 
-## Citation / Provenance
-
-When you replace a stub with a real model, record:
-
-- model name + version
-- language setting
-- separation quality (vocal energy ratio)
-- ASR coverage
-
-These appear in `meta.models` and drive the `PROVISIONAL` / `UNRELIABLE` flags.
+| CMake option | Default | Meaning |
+|--------------|---------|---------|
+| `LYRICAL_MANAGER_BUILD_TESTS` | ON | Build & register unit tests |
+| `LYRICAL_MANAGER_FETCH_JSON` | ON | Fetch nlohmann/json via FetchContent |
 
 ## License
 
 MIT — see LICENSE.
-
----
-
-*"You are a measuring instrument, not a critic and not a hit predictor."*
