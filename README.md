@@ -67,7 +67,7 @@ Real Demucs / Whisper backends are intentionally stubbed. Swap the implementatio
 
 The mathematical definitions that the pipeline implements live in:
 
-- [`docs/METHODS.md`](docs/METHODS.md) — full methods paper (counts, diversity, Zipf–Mandelbrot MLE, delivery, repetition, keyness, LDS, coverage rules)
+- [`docs/Lexical_Diversity_Methods_Paper_002.pdf`](docs/Lexical_Diversity_Methods_Paper_002.pdf) — full methods paper (counts, diversity, Zipf–Mandelbrot MLE, delivery, repetition, keyness, LDS, coverage rules)
 - [`docs/APPENDIX_C.md`](docs/APPENDIX_C.md) — compact formula sheet
 - [`docs/APPENDIX_A.md`](docs/APPENDIX_A.md) — non-lexical whitelist
 - [`docs/APPENDIX_D.md`](docs/APPENDIX_D.md) — dashboard specification (Okabe-Ito, 3×3 layout)
